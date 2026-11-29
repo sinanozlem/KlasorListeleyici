@@ -4,6 +4,11 @@ on:
     branches: [v2, main]
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      surum:
+        description: "Yayınlanacak sürüm adı (ör. v2.0). Boş bırakılırsa yalnızca derlenir."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -50,7 +55,7 @@ jobs:
           path: dist/*.zip
 
   surum:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.surum != ''
     needs: [windows, mac]
     runs-on: ubuntu-latest
     steps:
@@ -61,4 +66,5 @@ jobs:
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dosyalar/* --title "Klasör Listeleyici ${{ github.ref_name }}" --notes-file SURUM_NOTLARI.md
+          SURUM: ${{ inputs.surum || github.ref_name }}
+        run: gh release create "$SURUM" dosyalar/* --target "$GITHUB_SHA" --title "Klasör Listeleyici $SURUM" --notes-file SURUM_NOTLARI.md
