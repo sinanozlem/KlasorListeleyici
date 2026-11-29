@@ -22,11 +22,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r gereksinimler.txt
-      - run: python -m PyInstaller --noconfirm --onefile --windowed --name KlasorListeleyici_v2.0 --paths src src\arayuz.py
+      - run: python -m PyInstaller --noconfirm --onefile --windowed --name KlasorListeleyici_v3.0 --paths src src\arayuz.py
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist/KlasorListeleyici_v2.0.exe
+          path: dist/KlasorListeleyici_v3.0.exe
 
   mac:
     strategy:
@@ -48,7 +48,7 @@ jobs:
       - name: Paketle
         run: |
           cd dist
-          ditto -c -k --sequesterRsrc --keepParent KlasorListeleyici.app "KlasorListeleyici_v2.0_Mac_${{ matrix.etiket }}.zip"
+          ditto -c -k --sequesterRsrc --keepParent KlasorListeleyici.app "KlasorListeleyici_v3.0_Mac_${{ matrix.etiket }}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: mac-${{ matrix.etiket }}

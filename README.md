@@ -1,6 +1,6 @@
-# Klasör Listeleyici v2.0 — Site Dosya Yöneticisi
+# Klasör Listeleyici v3.0 — Çoklu Site Dosya Yöneticisi
 
-Web sitelerine FTP/FTPS ile bağlanıp klasörleri gösteren; dosya/klasör yükleyen, alt klasör açan, onaylı silen ve "geri al" yapabilen Windows programı.
+Excel'deki tüm web sitelerine FTP/FTPS ile bağlanıp klasörleri gösteren; tüm sitelerde klasör arayan, aynı dosya/klasörü birçok sitedeki birçok klasöre tek seferde yükleyen, raporlayan ve geri alabilen Windows/Mac programı. İndirme: Releases sayfası.
 
 - Site bilgileri bir Excel dosyasından okunur (`sablon/siteler_sablon.xlsx`). Excel'e Excel'in açılış şifresini koymanız önerilir.
 - **Şifre içeren Excel dosyalarını bu depoya koymayın** (`.gitignore` engeller).

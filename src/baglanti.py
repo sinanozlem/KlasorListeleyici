@@ -183,13 +183,24 @@ class Baglanti:
             raise BaglantiHatasi(_hata_metni(e)) from e
 
     # ---------- klasör açma / yükleme ----------
-    def klasor_ac(self, ust, ad):
+    def klasor_ac(self, ust, ad, varsa_kullan=False):
         yol = posixpath.join(ust, ad)
         try:
             self._cagir(self.ftp.mkd, yol)
         except ftplib.error_perm as e:
+            if varsa_kullan and self._klasor_var(yol):
+                return yol
             raise BaglantiHatasi(_hata_metni(e)) from e
         return yol
+
+    def _klasor_var(self, yol):
+        try:
+            onceki = self.ftp.pwd()
+            self.ftp.cwd(yol)
+            self.ftp.cwd(onceki)
+            return True
+        except ftplib.all_errors:
+            return False
 
     def dosya_yukle(self, yerel, hedef_klasor, ilerleme=None):
         hedef = posixpath.join(hedef_klasor, os.path.basename(yerel))
@@ -204,17 +215,45 @@ class Baglanti:
             raise BaglantiHatasi(_hata_metni(e)) from e
         return hedef
 
-    def klasor_yukle(self, yerel_klasor, hedef_klasor, ilerleme=None):
-        """Yerel klasörü içindekilerle birlikte yükler. Döner: oluşan üst klasörün yolu."""
-        kok = self.klasor_ac(hedef_klasor, os.path.basename(os.path.normpath(yerel_klasor)))
+    def klasor_yukle(self, yerel_klasor, hedef_klasor, ilerleme=None, birlestir=False):
+        """Yerel klasörü içindekilerle birlikte yükler. Döner: oluşan üst klasörün yolu.
+        birlestir=True: hedefte aynı isimli klasör varsa içine yazar (aynı dosyaların üstüne yazar)."""
+        kok = self.klasor_ac(hedef_klasor, os.path.basename(os.path.normpath(yerel_klasor)), birlestir)
         for dizin, alt_klasorler, dosyalar in os.walk(yerel_klasor):
             goreli = os.path.relpath(dizin, yerel_klasor)
             uzak = kok if goreli == "." else posixpath.join(kok, *goreli.split(os.sep))
             for k in alt_klasorler:
-                self.klasor_ac(uzak, k)
+                self.klasor_ac(uzak, k, birlestir)
             for d in dosyalar:
                 self.dosya_yukle(os.path.join(dizin, d), uzak, ilerleme)
         return kok
+
+    def ara(self, kok, isim, derinlik=4, tam_eslesme=True, atla=(), durdur=None, bulundu=None):
+        """kok altında adı 'isim' olan klasörleri arar (en fazla 'derinlik' kat aşağı).
+        atla: içine girilmeyecek klasör adları. Döner: bulunan klasör yolları."""
+        hedef = isim.strip().lower()
+        atla = {a.strip().lower() for a in atla if a.strip()}
+        sonuc, kuyruk, bakilan = [], [(kok, 0)], 0
+        while kuyruk:
+            if durdur and durdur():
+                break
+            yol, kat = kuyruk.pop(0)
+            try:
+                ogeler = self.listele(yol)
+            except BaglantiHatasi:
+                continue           # izni olmayan klasörü sessizce geç
+            bakilan += 1
+            for o in ogeler:
+                if not o.klasor:
+                    continue
+                ad = o.ad.lower()
+                if (ad == hedef) if tam_eslesme else (hedef in ad):
+                    sonuc.append(o.yol)
+                    if bulundu:
+                        bulundu(o.yol)
+                if kat + 1 < derinlik and ad not in atla:
+                    kuyruk.append((o.yol, kat + 1))
+        return sonuc, bakilan
 
     def var_mi(self, klasor, ad):
         return any(o.ad == ad for o in self.listele(klasor))
