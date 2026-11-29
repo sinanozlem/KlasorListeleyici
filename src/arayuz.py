@@ -127,6 +127,8 @@ class Uygulama(tk.Tk):
         yol = gunluk.veri_klasoru()
         if sys.platform.startswith("win"):
             os.startfile(yol)  # noqa: S606
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", yol])
         else:
             subprocess.Popen(["xdg-open", yol])
 
