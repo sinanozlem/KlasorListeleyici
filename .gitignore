@@ -1,0 +1,7 @@
+# Sifre dosyalari ASLA GitHub a gitmesin
+*.xlsx
+!sablon/siteler_sablon.xlsx
+__pycache__/
+build/
+dist/
+*.spec
